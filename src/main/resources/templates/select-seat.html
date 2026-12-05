@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Step 2: Select a Seat</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #f3f4f6; padding: 20px; margin: 0; }
+        .card { max-width: 460px; margin: 20px auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        h2 { margin-top: 0; color: #111827; }
+        .error { background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 6px; margin-bottom: 14px; font-size: 14px; }
+        .legend { display: flex; gap: 16px; font-size: 13px; margin-bottom: 16px; color: #374151; }
+        .legend span { display: inline-flex; align-items: center; gap: 6px; }
+        .dot { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+
+        /* 2 + 2 Bus Grid for Seats 1-44 */
+        .bus-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+        .bus-grid .seat-wrapper:nth-child(4n+2) { margin-right: 22px; }
+
+        /* 5-Seat Back Row for Seats 45-49 */
+        .back-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+
+        .seat-wrapper input[type="radio"] { display: none; }
+        .seat-box {
+            display: flex; align-items: center; justify-content: center;
+            height: 44px; border-radius: 8px; font-weight: 600; font-size: 14px;
+            border: 2px solid #cbd5e1; background: #f8fafc; cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .seat-box:hover { border-color: #2563eb; background: #eff6ff; }
+
+        /* Selected State */
+        .seat-wrapper input[type="radio"]:checked + .seat-box {
+            background: #2563eb; color: #fff; border-color: #1d4ed8;
+        }
+
+        /* Taken / Blurred State */
+        .seat-box.taken {
+            background: #e5e7eb; color: #9ca3af; border-color: #d1d5db;
+            filter: blur(1px); opacity: 0.45;
+            cursor: not-allowed; pointer-events: none;
+        }
+
+        .actions { display: flex; gap: 10px; margin-top: 22px; }
+        .btn-back { padding: 12px 16px; background: #e5e7eb; color: #111827; text-decoration: none; border-radius: 8px; font-weight: 600; text-align: center; }
+        .btn-confirm { flex: 1; padding: 12px; background: #16a34a; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
+        .btn-confirm:disabled { background: #9ca3af; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>Step 2 of 2: Pick Your Seat</h2>
+    <p style="font-size: 14px; color: #4b5563;">
+        Booking for <strong th:text="${passengerName}"></strong> &bull;
+        <span th:text="${remainingSeats}"></span> of 49 seats available
+    </p>
+
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+
+    <div class="legend">
+        <span><i class="dot" style="background:#f8fafc; border:1px solid #cbd5e1;"></i> Available</span>
+        <span><i class="dot" style="background:#2563eb;"></i> Selected</span>
+        <span><i class="dot" style="background:#e5e7eb; opacity:0.5;"></i> Taken</span>
+    </div>
+
+    <form th:action="@{/confirm-booking}" method="post">
+        <div class="bus-grid">
+            <div class="seat-wrapper" th:each="seat : ${#numbers.sequence(1, 44)}"
+                 th:with="isTaken=${takenSeats.contains(seat)}">
+                <input type="radio" name="seatNumber" th:id="'seat-' + ${seat}"
+                       th:value="${seat}" th:disabled="${isTaken}" required>
+                <label class="seat-box" th:for="'seat-' + ${seat}"
+                       th:classappend="${isTaken} ? 'taken'" th:text="${seat}"></label>
+            </div>
+        </div>
+
+        <div class="back-row">
+            <div class="seat-wrapper" th:each="seat : ${#numbers.sequence(45, 49)}"
+                 th:with="isTaken=${takenSeats.contains(seat)}">
+                <input type="radio" name="seatNumber" th:id="'seat-' + ${seat}"
+                       th:value="${seat}" th:disabled="${isTaken}" required>
+                <label class="seat-box" th:for="'seat-' + ${seat}"
+                       th:classappend="${isTaken} ? 'taken'" th:text="${seat}"></label>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a th:href="@{/}" class="btn-back">&larr; Back</a>
+            <button type="submit" id="confirmBtn" class="btn-confirm" disabled>Select a Seat</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const confirmBtn = document.getElementById('confirmBtn');
+    document.querySelectorAll('input[name="seatNumber"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = 'Confirm Seat ' + radio.value;
+        });
+    });
+</script>
+</body>
+</html>

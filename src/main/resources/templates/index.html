@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Step 1: Passenger Details</title>
+   <link rel="stylesheet" th:href="@{/css/style.css}">>
+</head>
+<body>
+<div class="card">
+    <h2>Step 1 of 2: Your Details</h2>
+    <form th:action="@{/details}" th:object="${booking}" method="post">
+        <label>Full Name</label>
+        <input type="text" th:field="*{fullName}" placeholder="e.g. Kwame Mensah" required>
+
+        <label>Student ID</label>
+        <input type="text" th:field="*{studentId}" placeholder="e.g. PS/CSC/22/0001" required>
+        <nav class="navbar">
+    <a class="navbar-brand" th:href="@{/}">Transport Booking</a>
+    <div class="navbar-links">
+        <a th:href="@{/}" class="active">Book Seat</a>
+    </div>
+</nav>
+    <a class="navbar-brand" th:href="@{/}">Transport Booking</a>
+    <div class="navbar-links">
+        <a th:href="@{/}" class="active">Book Seat</a>
+       
+    </div>
+</nav>
+<main class="container">
+        <label>Phone Number</label>
+        <input type="tel" th:field="*{phoneNumber}" placeholder="e.g. 020XXXXXXX" required>
+
+        <label>Campus Residence Type</label>
+        <select th:field="*{residenceType}" required>
+            <option value="">-- Select Hall or Hostel --</option>
+            <option value="Hall">Hall</option>
+            <option value="Hostel">Hostel</option>
+        </select>
+
+        <label>Name of Hall / Hostel</label>
+        <input type="text" th:field="*{residenceName}" placeholder="e.g. Casford Hall / Ayensu Hostel" required>
+
+        <label>Emergency Contact Number</label>
+        <input type="tel" th:field="*{emergencyContact}" placeholder="Parent or guardian number" required>
+
+        <button type="submit" class="btn">Next: Select Seat &rarr;</button>
+    </form>
+</div>
+</main>
+</body>
+</html>

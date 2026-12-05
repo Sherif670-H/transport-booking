@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Manifest</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #f3f4f6; padding: 20px; margin: 0; }
+        .login-card { max-width: 360px; margin: 60px auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .container { max-width: 1050px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+        .error { background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 14px; }
+        input[type="password"] { width: 100%; padding: 10px; margin: 10px 0 16px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; }
+        .btn { padding: 10px 16px; border-radius: 6px; font-weight: 600; text-decoration: none; border: none; cursor: pointer; font-size: 14px; }
+        .btn-primary { background: #2563eb; color: #fff; width: 100%; }
+        .btn-export { background: #16a34a; color: #fff; }
+        .btn-logout { background: #ef4444; color: #fff; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+        th { background: #f9fafb; font-weight: 600; color: #374151; }
+    </style>
+</head>
+<body>
+
+<!-- Login View -->
+<div class="login-card" th:if="${!authenticated}">
+    <h2 style="margin-top:0;">Admin Login</h2>
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+    <form th:action="@{/admin/login}" method="post">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter admin password" required>
+        <button type="submit" class="btn btn-primary">Sign In</button>
+    </form>
+</div>
+
+<!-- Manifest View -->
+<div class="container" th:if="${authenticated}">
+    <div class="header">
+        <div>
+            <h2 style="margin:0;">Passenger Manifest</h2>
+            <p style="margin:4px 0 0; color:#4b5563; font-size:14px;">
+                Booked: <strong th:text="${totalBooked}"></strong> / 49 &bull;
+                Remaining: <strong th:text="${remainingSeats}"></strong>
+            </p>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <a th:href="@{/admin/export}" class="btn btn-export">Export CSV</a>
+            <form th:action="@{/admin/logout}" method="post" style="margin:0;">
+                <button type="submit" class="btn btn-logout">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Seat</th>
+                <th>Ticket #</th>
+                <th>Full Name</th>
+                <th>Student ID</th>
+                <th>Phone</th>
+                <th>Residence</th>
+                <th>Emergency Contact</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="b : ${bookings}">
+                <td><strong th:text="${b.seatNumber}"></strong></td>
+                <td th:text="${b.ticketNumber}"></td>
+                <td th:text="${b.fullName}"></td>
+                <td th:text="${b.studentId}"></td>
+                <td th:text="${b.phoneNumber}"></td>
+                <td th:text="${b.residenceType + ' - ' + b.residenceName}"></td>
+                <td th:text="${b.emergencyContact}">
+                    <td th:text="${b.emergencyContact}"></td>
+        <td>
+            <form th:action="@{/admin/delete}" method="post"
+                  onsubmit="return confirm('Remove this booking and free up Seat ' + this.dataset.seat + '?');"
+                  th:attr="data-seat=${b.seatNumber}">
+                <input type="hidden" name="id" th:value="${b.id}" />
+                <button type="submit" style="background-color: #dc2626; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer;">
+                    Remove
+                </button>
+            </form>
+        </td>
+    </tr>
+</tbody>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(bookings)}">
+                <td colspan="7" style="text-align:center; color:#6b7280; padding:24px;">No bookings yet.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>
